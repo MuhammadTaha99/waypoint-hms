@@ -67,6 +67,7 @@ const resources = [
       beforeCreate: async (b, req) => { if (req.user.role === RC) { b.role = G; delete b.hotel; } b.password = b.password || require('crypto').randomBytes(9).toString('base64url') + 'A1'; return b; },
       afterCreate: async (doc, req) => { if (doc.role !== G && req.user.role === A) { const link = await auth.issueSetupLink(await M.User.findById(doc._id)); sendMail('staffInvite', doc.email, { name: doc.name, role: doc.role, link }); } },
       beforeUpdate: async (b, doc, req) => { if (doc.role === A && (b.status === 'Inactive' || (b.role && b.role !== A))) throw Object.assign(new Error('An admin account cannot be deactivated or demoted from here (this protects you from locking yourself out).'), { status: 400 }); if (req.user.role === RC) { b = Object.fromEntries(Object.entries({ name: b.name, phone: b.phone, email: b.email, preferences: b.preferences }).filter(([, v]) => v !== undefined)); } if (!b.password) delete b.password; if (doc.role === A && req.user.role !== A) return {}; return b; },
+      beforeRemove: async (doc) => { if (doc.role === A) throw Object.assign(new Error('An admin account cannot be deleted.'), { status: 400 }); },
     } },
   { path: 'rooms', model: M.Room, search: ['number', 'type'], sort: 'number', read: 'public', create: [A, MG], update: [A, MG, HK], remove: [A, MG], staffFields: { [HK]: ['hk'] } },
   { path: 'bookings', model: M.Booking, search: ['code', 'guestName', 'roomNumber'], owner: 'guest', read: [...FRONT, G], create: FRONT, update: FRONT, remove: [A, MG],

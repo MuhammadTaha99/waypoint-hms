@@ -47,7 +47,7 @@ export default function ResourcePage({ cfg }) {
   }, [rows, cfg.clientFilter, filters, q]);
 
   const fields = useMemo(() => { const f = [...(cfg.fields || [])]; if (isAdmin && scopedByHotel && cfg.fields) f.unshift({ name: 'hotel', label: 'Hotel', type: 'select', required: true, options: hotels.map((h) => ({ value: h._id, label: `${h.name} · ${h.city}` })) }); return f; }, [cfg.fields, isAdmin, scopedByHotel, hotels]);
-  const visibleFields = () => fields.filter((f) => (edit.id ? !f.createOnly : true) && (!f.when || f.when(edit.values)));
+  const visibleFields = () => fields.filter((f) => (edit.id ? !f.createOnly : true) && (!f.when || f.when(edit.values)) && !(edit.locked && (f.name === 'status' || f.name === 'role')));
   const save = async (e) => {
     e.preventDefault(); setError('');
     const errs = validateForm(visibleFields(), edit.values);
@@ -87,8 +87,8 @@ export default function ResourcePage({ cfg }) {
             {cfg.columns.map((c) => <td key={c.label} data-label={c.label}>{cell(c, r, ctx)}</td>)}
             {hasActs && <td className="actcell"><div className={`acts ${cfg.actsClass || ''}`}>
               {(cfg.actions || []).filter((a) => !a.show || a.show(r, user)).map((a) => <button key={a.label} className={`btn sm ${a.primary ? 'primary' : ''} ${a.danger ? 'danger' : ''}`} onClick={async () => { try { await a.run(r, ctx); } catch (e) { toast(e.message, 'bad'); } }}>{a.icon}{a.label}</button>)}
-              {cfg.edit && (!cfg.canEdit || cfg.canEdit(r, user)) && <button className="btn sm" aria-label="Edit" onClick={() => setEdit({ id: r._id, values: { ...r } })}><Pencil size={14} /></button>}
-              {cfg.remove && <button className="btn sm danger" aria-label="Delete" onClick={() => del(r)}><Trash2 size={14} /></button>}
+              {cfg.edit && (!cfg.canEdit || cfg.canEdit(r, user)) && <button className="btn sm" aria-label="Edit" onClick={() => setEdit({ id: r._id, values: { ...r }, locked: cfg.resource === 'users' && r.role === 'admin' })}><Pencil size={14} /></button>}
+              {cfg.remove && !(cfg.resource === 'users' && r.role === 'admin') && <button className="btn sm danger" aria-label="Delete" onClick={() => del(r)}><Trash2 size={14} /></button>}
             </div></td>}
           </tr>)}</tbody></table>
           {view.length > limit && <div className="empty"><button className="btn" onClick={() => setLimit(limit + 60)}>Show more ({view.length - limit} left)</button></div>}

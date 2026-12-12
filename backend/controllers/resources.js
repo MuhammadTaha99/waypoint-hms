@@ -71,8 +71,10 @@ module.exports = (cfg) => {
   });
 
   const remove = asyncHandler(async (req, res) => {
-    const doc = await model.findOneAndDelete({ _id: req.params.id, ...scope(req) });
+    const doc = await model.findOne({ _id: req.params.id, ...scope(req) });
     if (!doc) throw fail(404, 'Record not found.');
+    if (hooks.beforeRemove) await hooks.beforeRemove(doc, req);
+    await doc.deleteOne();
     log(req, 'Delete', doc);
     res.json({ success: true, data: {} });
   });
