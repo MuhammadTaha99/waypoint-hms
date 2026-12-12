@@ -8,7 +8,6 @@ const mongoose = require('mongoose');
 
 const connectDB = require('./config/db');
 const routes = require('./routes');
-const { mailConfigured } = require('./utils/mailer');
 const { notFound, errorHandler } = require('./middleware/error');
 
 if (!process.env.JWT_SECRET) {
@@ -20,17 +19,20 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
 
+// Sirf CLIENT_URL se allowed domains lein (comma se alag, aakhir mein "/" na ho)
+const isProd = process.env.NODE_ENV === 'production';
 const allowedOrigins = [
-  'http://localhost:5173',
-  'https://waypoint-hms-frontend.vercel.app',
+  ...(isProd ? [] : ['http://localhost:5173']),
   ...(process.env.CLIENT_URL || '')
     .split(',')
-    .map(s => s.trim().replace(/\/+$/, ''))
-    .filter(Boolean)
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
 ];
 
 app.use(cors({ origin: allowedOrigins }));
 
+// Avatar photos base64 mein jati hain, isliye 4mb rakha hai.
+// (Vercel khud bhi ~4.5MB par rok deta hai.)
 app.use(express.json({ limit: '4mb' }));
 
 if (process.env.NODE_ENV !== 'test') {
@@ -51,14 +53,9 @@ app.use('/api', async (req, res, next) => {
   }
 });
 
+// Health check: ab database ya email ki koi detail bahar nahi jati
 app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    database: mongoose.connection.readyState === 1
-      ? 'connected'
-      : 'disconnected',
-    email: mailConfigured() ? 'configured' : 'not configured'
-  });
+  res.json({ ok: mongoose.connection.readyState === 1 });
 });
 
 app.use('/api', routes);
@@ -76,12 +73,11 @@ if (require.main === module) {
     .then(() => migrate())
     .then(() => {
       const PORT = process.env.PORT || 5000;
-
       app.listen(PORT, () => {
         console.log(`Waypoint API running on port ${PORT}`);
       });
     })
-    .catch(err => {
+    .catch((err) => {
       console.error('Database connection failed:', err.message);
       process.exit(1);
     });
