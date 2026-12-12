@@ -6,6 +6,7 @@ import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useHotels } from '../context/HotelContext.jsx';
 import { Field, Img, Modal, money, todayISO } from './ui.jsx';
+import { PayModal } from './Pay.jsx';
 
 export const amImg = (type, w = 900) => { const v = AMENITY_IMG[type]; return v.startsWith('local:') ? v : `https://images.unsplash.com/${v}?auto=format&fit=crop&w=${w}&q=75`; };
 const GALLERY = { 'Game Zone': ['local:game-2', 'local:game-3', 'local:game-4', 'local:game-5'], Pool: ['local:hx-9', 'local:hx-12', 'local:hx-1'] };
@@ -25,17 +26,28 @@ const isPast = (date, time) => new Date(`${date}T${time}`) <= new Date();
 export function SlotBooking({ amenity, onClose }) {
   const { user } = useAuth(); const nav = useNavigate(); const { setActive } = useHotels();
   const [f, setF] = useState({ date: todayISO(), time: amenity.openTime > '10:00' ? amenity.openTime : '10:00', persons: 1 }); const [err, setErr] = useState(''); const [done, setDone] = useState(null); const [busy, setBusy] = useState(false);
+  const [bill, setBill] = useState(null); const [paying, setPaying] = useState(false); const [paid, setPaid] = useState(false);
+  // A guest without a room booking gets a separate amenities bill: find it and open the payment popup.
+  const openPayment = async (d) => {
+    const label = `${d.amenityName} (${d.persons}) · ${d.date} ${d.time}`;
+    const list = await api.list('invoices');
+    const inv = list.find((i) => i.kind === 'Amenities' && i.total > (i.paid || 0) && (i.items || []).some((x) => x.ref === d._id || x.label === label));
+    if (!inv) return;
+    setBill({ _id: inv._id, code: inv.number, total: inv.total, paid: inv.paid || 0, taxRate: 0, charges: [], discount: 0, guestEmail: inv.guestEmail });
+    setPaying(true);
+  };
   const minTime = f.date === todayISO() && nowTime() > amenity.openTime && nowTime() < amenity.closeTime ? nowTime() : amenity.openTime;
   const submit = async (e) => {
     e.preventDefault(); setErr('');
     if (!user) return nav('/login', { state: { next: `/hotel/${amenity.hotel}` } });
     if (user.role !== 'guest') return setErr('Staff book amenities for guests from the Receptionist panel.');
     if (isPast(f.date, f.time)) return setErr('This time has already passed. Please choose a later time or another date.');
-    setBusy(true); try { setActive(amenity.hotel); setDone(await api.create('amenity-bookings', { hotel: amenity.hotel, amenity: amenity._id, ...f })); } catch (x) { setErr(x.message); } setBusy(false);
+    setBusy(true); try { setActive(amenity.hotel); const d = await api.create('amenity-bookings', { hotel: amenity.hotel, amenity: amenity._id, ...f }); setDone(d); if (d.amount > 0) await openPayment(d).catch(() => {}); } catch (x) { setErr(x.message); } setBusy(false);
   };
+  if (paying && bill) return <PayModal booking={bill} onClose={() => setPaying(false)} onPaid={() => setPaid(true)} />;
   return (
     <Modal title={done ? 'Slot booked 🎉' : `Book · ${amenity.name}`} onClose={onClose}>
-      {done ? <div className="stack" style={{ textAlign: 'center', gap: 8 }}><p className="display gold" style={{ fontSize: '2.6rem', lineHeight: 1 }}>{done.pass}</p><p>{done.date} at {done.time} · {done.persons} {done.persons > 1 ? 'people' : 'person'}</p><p className="muted">Show this pass at the entrance. A confirmation email was sent to {user.email}.</p><Link className="btn primary" to="/app/amenity-bookings">My amenity bookings</Link></div>
+      {done ? <div className="stack" style={{ textAlign: 'center', gap: 8 }}><p className="display gold" style={{ fontSize: '2.6rem', lineHeight: 1 }}>{done.pass}</p><p>{done.date} at {done.time} · {done.persons} {done.persons > 1 ? 'people' : 'person'}</p><p className="muted">Show this pass at the entrance. A confirmation email was sent to {user.email}.</p>{bill && !paid && <button className="btn primary lux" onClick={() => setPaying(true)}>Pay now</button>}{!bill && done.amount > 0 && <p className="muted">{money(done.amount)} is on your bill. You can pay it from My bookings.</p>}<Link className="btn primary" to="/app/amenity-bookings">My amenity bookings</Link></div>
         : <form className="stack" style={{ gap: 14 }} onSubmit={submit}><p className="muted">Open {amenity.openTime} – {amenity.closeTime} · {amenity.price ? `${money(amenity.price)} per person` : 'No entry charge'} · up to {amenity.capacity} per slot</p>
           <div className="grid2"><Field label="Date"><input type="date" min={todayISO()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></Field><Field label="Time"><input type="time" min={minTime} max={amenity.closeTime} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></Field></div>
           <Field label="People"><input type="number" min="1" max={amenity.capacity} value={f.persons} onChange={(e) => setF({ ...f, persons: +e.target.value })} /></Field>

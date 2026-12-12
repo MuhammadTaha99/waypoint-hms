@@ -135,6 +135,7 @@ const resources = [
         const a = await M.Amenity.findOne({ _id: b.amenity, hotel: b.hotel }); if (!a) throw Object.assign(new Error('Amenity not found.'), { status: 404 });
         if (a.status !== 'Open') throw Object.assign(new Error(`${a.name} is currently ${a.status.toLowerCase()}.`), { status: 400 });
         if (!b.date || !b.time) throw Object.assign(new Error('Choose a date and time slot.'), { status: 400 });
+        if (new Date(`${b.date}T${b.time}:00+05:00`) <= new Date()) throw Object.assign(new Error('This time has already passed. Please choose a later time or another date.'), { status: 400 }); // Pakistan time
         const inside = a.openTime <= a.closeTime ? (b.time >= a.openTime && b.time <= a.closeTime) : (b.time >= a.openTime || b.time <= a.closeTime); if (!inside) throw Object.assign(new Error(`${a.name} is open ${a.openTime} to ${a.closeTime}.`), { status: 400 });
         b.persons = Math.max(1, Number(b.persons) || 1);
         const taken = (await M.AmenityBooking.find({ amenity: a._id, date: b.date, time: b.time, status: { $ne: 'Cancelled' } })).reduce((s, x) => s + x.persons, 0);
