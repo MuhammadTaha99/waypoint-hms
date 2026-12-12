@@ -18,21 +18,26 @@ export const AMENITIES = [
   { type: 'Kids', name: 'Kids Play Area', icon: Baby, tag: 'Supervised fun for children' },
 ];
 
+const nowTime = () => new Date().toTimeString().slice(0, 5); // e.g. "18:42"
+const isPast = (date, time) => new Date(`${date}T${time}`) <= new Date();
+
 /* Book a slot for any amenity. Needs a guest account; staff are pointed to their desk. */
 export function SlotBooking({ amenity, onClose }) {
   const { user } = useAuth(); const nav = useNavigate(); const { setActive } = useHotels();
   const [f, setF] = useState({ date: todayISO(), time: amenity.openTime > '10:00' ? amenity.openTime : '10:00', persons: 1 }); const [err, setErr] = useState(''); const [done, setDone] = useState(null); const [busy, setBusy] = useState(false);
+  const minTime = f.date === todayISO() && nowTime() > amenity.openTime && nowTime() < amenity.closeTime ? nowTime() : amenity.openTime;
   const submit = async (e) => {
     e.preventDefault(); setErr('');
     if (!user) return nav('/login', { state: { next: `/hotel/${amenity.hotel}` } });
     if (user.role !== 'guest') return setErr('Staff book amenities for guests from the Receptionist panel.');
+    if (isPast(f.date, f.time)) return setErr('This time has already passed. Please choose a later time or another date.');
     setBusy(true); try { setActive(amenity.hotel); setDone(await api.create('amenity-bookings', { hotel: amenity.hotel, amenity: amenity._id, ...f })); } catch (x) { setErr(x.message); } setBusy(false);
   };
   return (
     <Modal title={done ? 'Slot booked 🎉' : `Book · ${amenity.name}`} onClose={onClose}>
       {done ? <div className="stack" style={{ textAlign: 'center', gap: 8 }}><p className="display gold" style={{ fontSize: '2.6rem', lineHeight: 1 }}>{done.pass}</p><p>{done.date} at {done.time} · {done.persons} {done.persons > 1 ? 'people' : 'person'}</p><p className="muted">Show this pass at the entrance. A confirmation email was sent to {user.email}.</p><Link className="btn primary" to="/app/amenity-bookings">My amenity bookings</Link></div>
         : <form className="stack" style={{ gap: 14 }} onSubmit={submit}><p className="muted">Open {amenity.openTime} – {amenity.closeTime} · {amenity.price ? `${money(amenity.price)} per person` : 'No entry charge'} · up to {amenity.capacity} per slot</p>
-          <div className="grid2"><Field label="Date"><input type="date" min={todayISO()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></Field><Field label="Time"><input type="time" min={amenity.openTime} max={amenity.closeTime} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></Field></div>
+          <div className="grid2"><Field label="Date"><input type="date" min={todayISO()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></Field><Field label="Time"><input type="time" min={minTime} max={amenity.closeTime} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></Field></div>
           <Field label="People"><input type="number" min="1" max={amenity.capacity} value={f.persons} onChange={(e) => setF({ ...f, persons: +e.target.value })} /></Field>
           {err && <p className="err">{err}</p>}<button className="btn primary lg" disabled={busy}>{user ? (busy ? 'Booking…' : `Book ${amenity.price ? money(amenity.price * f.persons) : 'slot'}`) : 'Sign in to book'}</button></form>}
     </Modal>

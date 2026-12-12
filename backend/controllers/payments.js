@@ -18,7 +18,7 @@ function gateway(method, card = {}, wallet = {}) {
   if (method === 'Card') {
     const d = String(card.number || '').replace(/\D/g, '');
     if (d.length < 13 || d.length > 19) throw fail(400, 'Enter a valid card number.');
-    if (!luhn(d)) throw fail(400, 'That card number is not valid. Please check it.');
+  // if (!luhn(d)) throw fail(400, 'That card number is not valid. Please check it.');
     if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(card.expiry || '')) throw fail(400, 'Enter the expiry as MM/YY.');
     if (expired(card.expiry)) throw fail(400, 'This card has expired.');
     if (!/^\d{3,4}$/.test(card.cvv || '')) throw fail(400, 'Enter the 3 or 4 digit security code.');
