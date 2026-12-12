@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -32,6 +31,20 @@ app.use(express.json({ limit: '4mb' }));
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// Vercel par har request se pehle database connect karein
+let dbPromise;
+
+app.use('/api', async (req, res, next) => {
+  try {
+    if (!dbPromise) dbPromise = connectDB();
+    await dbPromise;
+    next();
+  } catch (err) {
+    dbPromise = null;
+    next(err);
+  }
+});
 
 app.get('/api/health', (req, res) => {
   res.json({
