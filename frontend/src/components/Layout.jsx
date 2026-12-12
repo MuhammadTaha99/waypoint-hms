@@ -8,6 +8,7 @@ import { api, DEMO } from '../services/api.js';
 import { outbox } from '../demo/mock.js';
 import { Modal } from './ui.jsx';
 import { LogoMark } from './Brand.jsx';
+import Chat from './Chat.jsx';
 import { Avatar } from './Avatar.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import { ReviewPrompt } from './Reviews.jsx';
@@ -49,6 +50,7 @@ export default function PanelLayout({ nav }) {
         <main className="content"><motion.div key={pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}><Outlet /></motion.div></main>
       </div>
       {user.role === 'guest' && <ReviewPrompt />}
+      {user.role === 'guest' && <Chat />}
     </div>
   );
 }

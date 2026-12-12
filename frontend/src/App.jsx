@@ -8,7 +8,6 @@ import { NAV, homeFor } from './pages/panels.jsx';
 import Landing from './pages/Landing.jsx';
 import HotelPage from './pages/HotelPage.jsx';
 import Auth from './pages/Auth.jsx';
-import Chat from './components/Chat.jsx';
 import { Splash } from './components/Brand.jsx';
 import { useHotels } from './context/HotelContext.jsx';
 import { useToast } from './context/ToastContext.jsx';
@@ -35,7 +34,7 @@ export default function App() {
   return (
     <AskProvider>
       {splash && <Splash ready={!loading && !booting} onDone={() => { splashShown = true; setSplash(false); }} />}
-      <DemoInbox /><Chat />
+      <DemoInbox />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/hotel/:id" element={<HotelPage />} />
