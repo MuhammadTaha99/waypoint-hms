@@ -67,7 +67,7 @@ export default function AuditTrail() {
                 <div className="audit-main">
                   <div><b>{r.action}</b>{r.target ? <> · <span className="audit-target">{r.target}</span></> : null}</div>
                   {r.details && <div className="muted audit-det">{r.details}</div>}
-                  <small className="muted">{r.userName || 'System'}{r.role ? ` (${r.role})` : ''}{byId[r.hotel]?.name ? ` · ${byId[r.hotel].name}` : ''}{r.ip ? ` · IP ${r.ip}` : ''}</small>
+                <small className="muted">{r.userName || 'System'}{r.role ? ` (${r.role})` : ''}{byId[r.hotel]?.name ? ` · ${byId[r.hotel].name}` : ''}{r.ip ? ` · IP ${r.ip}` : ''}{r.location ? ` · ${r.location}` : ''}</small>
                 </div>
                 <span className={`badge ${cls}`}>{r.kind || 'Update'}</span>
               </div>); })}</div>

@@ -46,7 +46,7 @@ const review = S({ hotel: { ...ref('Hotel'), required: true }, booking: { type: 
 const notif = S({ hotel: ref('Hotel'), user: ref('User'), roles: [String], title: String, message: String, read: { type: Boolean, default: false } });
 const approval = S({ hotel: ref('Hotel'), type: { type: String, enum: ['Discount', 'Refund'] }, bookingCode: String, amount: Number, reason: String, requestedBy: String, status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' } });
 const payment = S({ hotel: ref('Hotel'), booking: ref('Booking'), invoice: ref('Invoice'), bookingCode: String, guest: ref('User'), guestName: String, amount: { type: Number, required: true, min: [1, 'Amount must be positive'] }, method: { type: String, required: true }, status: { type: String, enum: ['Paid', 'Failed', 'Refunded'], default: 'Paid' }, ref: String, last4: String, brand: String, recordedBy: String });
-const log = S({ hotel: ref('Hotel'), user: ref('User'), userName: String, role: String, kind: { type: String, enum: ['Login', 'Security', 'Create', 'Update', 'Delete', 'Booking', 'Payment', 'Stay'], default: 'Update', index: true }, action: String, resource: String, target: String, details: String, ip: String });
+const log = S({ hotel: ref('Hotel'), user: ref('User'), userName: String, role: String, kind: { type: String, enum: ['Login', 'Security', 'Create', 'Update', 'Delete', 'Booking', 'Payment', 'Stay'], default: 'Update', index: true }, action: String, resource: String, target: String, details: String, ip: String, location: String });
 
 const m = (n, s) => mongoose.models[n] || mongoose.model(n, s);
 module.exports = {
