@@ -56,7 +56,7 @@ export default function Footer() {
         <span>© {year} Waypoint Hotels. All rights reserved.</span>
       <div className="wf-sign" aria-label={`Built by ${DEVELOPER.name}`}>
   <span className="wf-sign-mono">{DEVELOPER.name.charAt(0)}</span>
-  <span className="wf-sign-txt"><small>Crafted by</small><b>{DEVELOPER.name}</b></span>
+  <span className="wf-sign-txt"><small>Project Created by</small><b>{DEVELOPER.name}</b></span>
 </div>
         <span className="wf-cities">Karachi · Lahore · Islamabad · Murree · Multan</span>
         <button className="wf-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">Back to top <ArrowUp size={15} /></button>
