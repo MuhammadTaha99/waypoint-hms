@@ -572,6 +572,15 @@ html[data-theme="basic"] .hc.na .go.lux{filter:grayscale(1);opacity:.7}
 .wf-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 0 26px;border-top:1px solid rgba(255,255,255,.1);font-size:.82rem;color:rgba(255,255,255,.55)}
 .wf-top{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:7px 14px;font:600 .8rem var(--body);cursor:pointer;transition:border-color var(--t),color var(--t)}
 .wf-top:hover{border-color:var(--champ);color:var(--champ)}
+.wf-sign{position:relative;display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:99px;border:1px solid rgba(233,207,148,.35);background:linear-gradient(135deg,rgba(233,207,148,.14),rgba(233,207,148,.02));color:#fff;text-decoration:none;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.wf-sign>*{position:relative;z-index:1}
+.wf-sign::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(233,207,148,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.wf-sign:hover::before{transform:translateX(120%)}
+.wf-sign:hover{transform:translateY(-2px);border-color:var(--champ);box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 4px rgba(233,207,148,.08)}
+.wf-sign-mono{width:32px;height:32px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--champ),var(--gold2));color:#0b1426;font:700 1.1rem 'Cormorant Garamond',serif}
+.wf-sign-txt{display:flex;flex-direction:column;line-height:1.15}
+.wf-sign-txt small{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.wf-sign-txt b{font:italic 600 1.05rem 'Cormorant Garamond',serif;color:var(--champ)}
 @media (max-width:1000px){.wf-grid{grid-template-columns:1fr 1fr 1fr}.wf-brand{grid-column:1/-1}.wf-brand p{max-width:520px}}
 @media (max-width:620px){.wf-grid{grid-template-columns:1fr 1fr;gap:28px}.wf-grid>div:last-child{grid-column:1/-1}.wf-cta{padding:40px 0 32px}.wf-bottom{flex-direction:column;align-items:flex-start}.wf-cities{display:none}}
 /* on the dark footer the espresso button would disappear, so basic theme uses copper there */
