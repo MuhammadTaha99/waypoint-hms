@@ -21,6 +21,16 @@ const nights = (a, b) => (a && b ? Math.max(1, Math.round((new Date(b) - new Dat
 export default function HotelPage() {
   const { id } = useParams(); const [sp] = useSearchParams(); const { user } = useAuth(); const nav = useNavigate();
   const [addons, setAddons] = useState({}); const [method, setMethod] = useState('Card'); const [pv, setPv] = useState({}); const [qt, setQt] = useState(null); const [ams, setAms] = useState([]); const [slot, setSlot] = useState(null); const [h, setH] = useState(null); const [pk, setPk] = useState([]); const [rooms, setRooms] = useState(null); const [err, setErr] = useState(''); const [pick, setPick] = useState(null); const [done, setDone] = useState(null); const [busy, setBusy] = useState(false); const [promo, setPromo] = useState(''); const [datesOk, setDatesOk] = useState(false); const [lb, setLb] = useState(null); const [calKey, setCalKey] = useState(0); // index of the photo open in the viewer
+  const [guestLoc, setGuestLoc] = useState(null); const [locMsg, setLocMsg] = useState('');
+  const shareMyLocation = () => {
+    if (!navigator.geolocation) { setLocMsg('Location is not supported on this device.'); return; }
+    setLocMsg('Getting your location…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { setGuestLoc({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy }); setLocMsg('Location added ✓'); },
+      () => setLocMsg('Location not shared. You can still book.'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
   const [f, setF] = useState({ checkIn: sp.get('checkIn') || '', checkOut: sp.get('checkOut') || '', guests: +sp.get('guests') || 2, type: sp.get('type') || '' });
   useEffect(() => { window.scrollTo(0, 0); api.get('hotels', id).then(setH).catch((e) => setErr(e.message)); api.list('packages', { hotel: id }).then(setPk).catch(() => {}); api.list('amenities', { hotel: id }).then(setAms).catch(() => {}); }, [id]);
   const [act, setAct] = useState('overview'); const [bar, setBar] = useState(false); const [need, setNeed] = useState(false); const hasDates = !!(f.checkIn && f.checkOut); const [shown, setShown] = useState(false); // `shown` = the room list on screen was checked against dates
@@ -48,7 +58,7 @@ export default function HotelPage() {
   const confirm = async () => {
     setBusy(true); setErr('');
     try {
-      const r = await api.book({ hotel: id, room: pick._id, ...f, datesConfirmed: datesOk, addons: chosen.map((a) => ({ amenity: a._id, persons: f.guests })), promo: promo || undefined, method, card: { number: pv.number, expiry: pv.expiry, cvv: pv.cvv }, wallet: { number: pv.wallet } });
+      const r = await api.book({ hotel: id, room: pick._id, ...f, datesConfirmed: datesOk, guestLocation: guestLoc || undefined, addons: chosen.map((a) => ({ amenity: a._id, persons: f.guests })), promo: promo || undefined, method, card: { number: pv.number, expiry: pv.expiry, cvv: pv.cvv }, wallet: { number: pv.wallet } });
       setDone({ ...r, paid: r.payment, payErr: '' }); setCalKey((k) => k + 1);
     } catch (x) { setErr(x.message); if (!/card|declin|mobile|expiry|security|Easypaisa|JazzCash|pay/i.test(x.message)) { setPick(null); setCalKey((k) => k + 1); search(); } } setBusy(false);
   };
@@ -102,6 +112,10 @@ export default function HotelPage() {
           <div className="card" style={{ padding: 12, fontSize: '.9rem' }}><div className="row sp"><span>Pay now ({qt?.advancePct || 15}% advance)</span><b className="gold">{qt ? money(qt.advance) : '—'}</b></div><div className="row sp"><span className="muted">Balance {100 - (qt?.advancePct || 15)}% (pay at the hotel / later)</span><b>{qt ? money(qt.total - qt.advance) : '—'}</b></div></div>
           <PayForm method={method} setMethod={setMethod} v={pv} setV={setPv} />
           {err && <p className="err">{err}</p>}
+          <div className="row" style={{ gap: 10, alignItems: 'center', padding: '12px 14px', border: '1px solid var(--line)', borderRadius: 12 }}>
+            <button type="button" className="btn" onClick={shareMyLocation} disabled={!!guestLoc}>📍 {guestLoc ? 'Location shared' : 'Share my location'}</button>
+            <span className="muted" style={{ fontSize: '.85rem' }}>{locMsg || 'Optional — helps the hotel find you faster.'}</span>
+          </div>
           <label className="row" style={{ gap: 10, alignItems: 'flex-start', padding: '12px 14px', border: `1px solid ${datesOk ? 'var(--gold)' : 'var(--line)'}`, borderRadius: 12, cursor: 'pointer' }}><input type="checkbox" style={{ width: 18, marginTop: 3 }} checked={datesOk} onChange={(e) => setDatesOk(e.target.checked)} /><span style={{ fontSize: '.92rem' }}>I have checked my dates: <b>check-in {dateFmt(f.checkIn)}</b> and <b>check-out {dateFmt(f.checkOut)}</b> ({n} night{n > 1 ? 's' : ''}, {f.guests} guest{f.guests > 1 ? 's' : ''}), and I want to book.</span></label>
           <p className="muted" style={{ fontSize: '.85rem' }}>A confirmation email with your full bill will be sent to {user.email}.</p><button className="btn primary lg" disabled={busy || !datesOk} onClick={confirm}>{busy ? 'Processing…' : !datesOk ? 'Confirm your dates to continue' : qt ? `Pay ${money(qt.advance)} & confirm` : 'Confirm & pay'}</button></div>}</Modal>}
       {done && <Modal title="You're booked! 🎉" onClose={() => { setDone(null); setPick(null); search(); }}><div className="stack" style={{ gap: 10, textAlign: 'center' }}><p className="display gold" style={{ fontSize: '3rem', lineHeight: 1 }}>{done.data.code}</p><p>{done.data.roomType} {done.data.roomNumber} · {h.name}</p><p className="muted">{dateFmt(done.data.checkIn)} → {dateFmt(done.data.checkOut)} · bill {money(billOf(done.data))}</p><p style={{ fontSize: '.9rem' }}>🕒 Booked on <b>{dateTimeFmt(done.data.createdAt || new Date())}</b></p><p>📧 Confirmation email sent to <b>{done.data.guestEmail}</b></p>{done.paid && <p style={{ color: 'var(--good)' }}>✔ Advance paid {money(done.paid.amount)} via {done.paid.method} · {done.paid.ref}<br /><span className="muted">Balance {money(billOf(done.data) - done.paid.amount)} to pay later</span></p>}{done.payErr && <p className="err">Booking saved, but payment failed: {done.payErr}. You can pay from My bookings.</p>}<Link className="btn primary" to="/app/my-bookings">View my bookings</Link></div></Modal>}

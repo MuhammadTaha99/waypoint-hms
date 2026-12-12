@@ -106,7 +106,12 @@ exports.book = asyncHandler(async (req, res) => {
   }
   const nights = nightsBetween(b.checkIn, b.checkOut);
   const total = Math.round(room.price * nights * (1 + (hotel.taxRate || 0) / 100));
-  const booking = await Booking.create({ code: code(), hotel: hotel._id, room: room._id, roomNumber: room.number, roomType: room.type, guest: guest?._id, guestName: info.name, guestEmail: info.email, guestPhone: info.phone, checkIn: b.checkIn, checkOut: b.checkOut, nights, guests: Number(b.guests) || 1, status: 'Confirmed', total, source: u.role === 'guest' ? 'Online' : (b.source || 'Walk-in'), notes: b.notes, taxRate: hotel.taxRate || 0 });
+  // Guest-shared GPS location (optional): only kept when the guest tapped "Share my location" and the browser returned coordinates.
+  let guestLocation;
+  if (u.role === 'guest' && b.guestLocation && Number.isFinite(Number(b.guestLocation.lat)) && Number.isFinite(Number(b.guestLocation.lng))) {
+    guestLocation = { lat: Number(b.guestLocation.lat), lng: Number(b.guestLocation.lng), accuracy: Number(b.guestLocation.accuracy) || undefined };
+  }
+  const booking = await Booking.create({ code: code(), hotel: hotel._id, room: room._id, roomNumber: room.number, roomType: room.type, guest: guest?._id, guestName: info.name, guestEmail: info.email, guestPhone: info.phone, checkIn: b.checkIn, checkOut: b.checkOut, nights, guests: Number(b.guests) || 1, status: 'Confirmed', total, source: u.role === 'guest' ? 'Online' : (b.source || 'Walk-in'), notes: b.notes, taxRate: hotel.taxRate || 0, guestLocation });
   // Amenity add-ons chosen while booking go straight onto the SAME bill as the room.
   const extras = [];
   for (const ad of (Array.isArray(b.addons) ? b.addons : []).slice(0, 8)) {
