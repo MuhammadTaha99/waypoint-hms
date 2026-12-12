@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, BadgeCheck, Facebook, Headphones, Instagram, Mail, MapPin, Phone, ShieldCheck, Wallet, Youtube } from 'lucide-react';
+import { ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, Facebook, Headphones, Instagram, Mail, MapPin, Phone, ShieldCheck, Wallet, Youtube } from 'lucide-react';
 import { useHotels } from '../context/HotelContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Logo } from './Layout.jsx';
@@ -9,6 +9,8 @@ import { money } from './ui.jsx';
 /* Edit these with your real details. */
 const CONTACT = { phone: '+92 21 111 000 000', email: 'concierge@waypointhotels.pk', address: 'Head office: Clifton, Karachi, Pakistan' };
 const SOCIAL = [[Instagram, 'Instagram', '#'], [Facebook, 'Facebook', '#'], [Youtube, 'YouTube', '#']];
+const DEVELOPER = { name: 'Muhammad Taha' };
+
 
 export default function Footer() {
   const { hotels } = useHotels(); const { user } = useAuth();
@@ -52,6 +54,10 @@ export default function Footer() {
 
       <div className="wf-bottom">
         <span>© {year} Waypoint Hotels. All rights reserved.</span>
+      <div className="wf-sign" aria-label={`Built by ${DEVELOPER.name}`}>
+  <span className="wf-sign-mono">{DEVELOPER.name.charAt(0)}</span>
+  <span className="wf-sign-txt"><small>Crafted by</small><b>{DEVELOPER.name}</b></span>
+</div>
         <span className="wf-cities">Karachi · Lahore · Islamabad · Murree · Multan</span>
         <button className="wf-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">Back to top <ArrowUp size={15} /></button>
       </div>
