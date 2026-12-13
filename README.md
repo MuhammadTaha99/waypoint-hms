@@ -5,6 +5,10 @@
 restaurant & cafe, kids area), restaurant ordering, e-mails, MongoDB Atlas.
 
 ```
+**Live demo:** https://waypoint-hotels.vercel.app
+
+![Waypoint Hotels](docs/waypoint-home.png)
+
 waypoint/
   backend/   Express + Mongoose API  (models, controllers, routes, utils/mailer.js, seed.js, shared/)
   frontend/  React + Vite + Framer Motion (pages/panels.jsx = all 5 panels, Landing, HotelPage, Auth)
