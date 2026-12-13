@@ -4,7 +4,7 @@ A full-stack **Hotel Management System** built with the MERN stack: a public boo
 
 **[View Live Demo](https://waypoint-hotels.vercel.app)**
 
-![Waypoint Hotels home page](docs/waypoint-home.png)
+![Waypoint Hotels home page](waypoint-home.png)
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
