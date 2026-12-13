@@ -29,8 +29,17 @@ function Panel() {
 
 let splashShown = false; // once per page load, not on every route change
 export default function App() {
-  const { loading } = useHotels(); const { booting, logout } = useAuth(); const nav = useNavigate(); const toast = useToast(); const [splash, setSplash] = useState(!splashShown);
+  const { loading } = useHotels(); const { user, booting, logout } = useAuth(); const nav = useNavigate(); const toast = useToast(); const [splash, setSplash] = useState(!splashShown);
   useEffect(() => { const f = () => { logout(); toast('Your session has ended. Please sign in again.', 'bad'); nav('/login', { replace: true }); }; window.addEventListener('wp-unauth', f); return () => window.removeEventListener('wp-unauth', f); }, [logout, nav, toast]);
+  // Ask a guest for location as soon as their account opens (the browser shows its own Allow / Never allow popup).
+  useEffect(() => {
+    if (splash || user?.role !== 'guest' || !navigator.geolocation || sessionStorage.getItem('wp_loc')) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => sessionStorage.setItem('wp_loc', JSON.stringify({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy })),
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, [splash, user?.role]);
   return (
     <AskProvider>
       {splash && <Splash ready={!loading && !booting} onDone={() => { splashShown = true; setSplash(false); }} />}
