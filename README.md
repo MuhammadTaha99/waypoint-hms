@@ -2,9 +2,7 @@
 
 A full-stack **Hotel Management System** built with the MERN stack: a public booking website and five role-based panels for hotel operations.
 
-**[View Live Demo](https://waypoint-hotels.vercel.app)**
-
-![Waypoint Hotels home page](waypoint-home.png)
+**[View Live Demo](https://waypoint-hms786.vercel.app)**
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
