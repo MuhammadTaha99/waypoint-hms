@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   })(); }, []);
   const login = useCallback(async (email, password, remember = true) => { const r = await api.login(email, password); tokenStore.set(r.token, remember); setUser(r.user); return r.user; }, []);
   const register = useCallback(async (v) => { const r = await api.register(v); tokenStore.set(r.token, true); setUser(r.user); return r.user; }, []);
-  const logout = useCallback(() => { tokenStore.clear(); sessionStorage.removeItem('wp_demo_uid'); setUser(null); }, []);
+  const logout = useCallback(() => { tokenStore.clear(); sessionStorage.removeItem('wp_demo_uid'); sessionStorage.removeItem('wp_loc'); setUser(null); }, []);
   const updateProfile = useCallback(async (v) => setUser(await api.updateProfile(v)), []);
   const value = useMemo(() => ({ user, booting, login, register, logout, updateProfile }), [user, booting, login, register, logout, updateProfile]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
